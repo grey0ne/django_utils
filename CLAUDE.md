@@ -14,7 +14,7 @@ Host projects import it as a top-level package (`from django_utils.api import ..
 - `pagination.py` — `IDPagination`, `DateIDPagination` (cursor-style).
 - `auth.py`, `jwt.py`, `middleware.py` — JWT-cookie session engine (`SESSION_ENGINE = "django_utils.jwt"`), async auth classes, domain routing middleware.
 - `api_enpoints.py` — shared auth/translation endpoints.
-- `base_settings.py` — base Django settings driven by env vars (`settings_helpers.config_get_str`): S3 storage, static/media domains, Sentry, JWT, cookies.
+- `base_settings.py` — base Django settings driven by env vars (`settings_helpers.config_get_str`): S3 storage, static/media domains, Sentry, JWT, cookies, the database pool (per process: no idle connections, at most `DATABASE_POOL_MAX_SIZE`, default 3 — the production database is shared and its connection limit is small).
 - `models.py` — `BaseUser` (AbstractUser).
 - `chatgpt.py` — OpenAI async client helpers (text + image generation).
 - `auth_backends.py`, `i18n.py`, `fields.py`, `helpers.py`, `constants.py` — misc helpers.

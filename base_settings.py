@@ -34,20 +34,26 @@ AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator'},
 ]
 
+# The production database is shared by many projects with a small connection limit, and every
+# process (each gunicorn / celery worker) has its own pool: keep no idle connections (min_size 0,
+# idle ones close after max_idle seconds) and few at most (DATABASE_POOL_MAX_SIZE, default 3).
 POOL_OPTIONS: dict[str, int] = {
-    "min_size": 2,  # Minimum number of connections in the pool
-    "max_size": 4,  # Maximum number of connections in the pool
+    "min_size": 0,
+    "max_size": int(config_get_str('DATABASE_POOL_MAX_SIZE', default='3')),
+    "max_idle": 60,  # Seconds an unused connection stays open
     "timeout": 10,  # Timeout in seconds for acquiring a connection
 }
 
+# application_name: whose connections these are in pg_stat_activity.
 db_options: dict[str, Any]
 if 'migrate' in sys.argv:
-    db_options = {}
+    db_options = {"application_name": f'{PROJECT_NAME}-migrate'}
 else:
     db_options = {
+        "application_name": PROJECT_NAME,
         "options": "-c statement_timeout=500",
         "pool": POOL_OPTIONS
-    } 
+    }
 
 
 DATABASES: dict[str, Any] = {
