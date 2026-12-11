@@ -18,6 +18,7 @@ Host projects import it as a top-level package (`from django_utils.api import ..
 - `models.py` — `BaseUser` (AbstractUser).
 - `chatgpt.py` — OpenAI async client helpers (text + image generation).
 - `auth_backends.py`, `i18n.py`, `fields.py`, `helpers.py`, `constants.py` — misc helpers.
+- `management/commands/load_fixtures.py` — `manage.py load_fixtures [dir|file ...]`: dev data from the project's backend-independent `fixtures/*.json` (`{"tables": [{"table", "rows"}]}`), upserted by primary key straight into the tables in one transaction, sequences moved past explicit ids; the same format and SQL as go_utils' `fixtures` package. Run by the deploy module's `pc load_fixtures` (mounts `fixtures/` at `/fixtures`, sets `FIXTURES_DEV=1`; refused without it). A project enables it with `'django_utils'` in `INSTALLED_APPS`.
 
 ## Conventions
 
