@@ -73,6 +73,8 @@ AUTHENTICATION_BACKENDS = (
 )
 
 MIDDLEWARE = [
+    # First: the duration covers everything, the status is what the client got (django_utils.metrics).
+    'django_utils.metrics.MetricsMiddleware',
     'django_utils.middleware.DomainRoutingMiddleware',
     'django.middleware.security.SecurityMiddleware',
     'django.middleware.common.CommonMiddleware',
