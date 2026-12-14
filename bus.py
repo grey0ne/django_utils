@@ -19,7 +19,6 @@ balancer with ``GET <auth path>?channel=<name>`` carrying the browser's cookies:
 ``bus_auth_view(allow)`` makes that view.
 """
 import asyncio
-import json
 import os
 import re
 import threading
@@ -27,6 +26,7 @@ from typing import Any, Awaitable, Callable
 from urllib.parse import urlsplit, urlunsplit
 
 import requests
+from pydantic_core import to_json
 from asgiref.sync import iscoroutinefunction
 from django.conf import settings
 from django.http import HttpRequest, HttpResponse
@@ -83,13 +83,20 @@ def _get_session() -> requests.Session:
 
 
 def publish(channel: str, data: Any) -> None:
-    """Publishes ``data`` (JSON-serializable) to ``channel``; raises ``BusError`` unless 204."""
+    """Publishes ``data`` to ``channel``; raises ``BusError`` unless 204.
+
+    ``data`` is serialized by pydantic: dataclasses (the response schemas), datetimes, enums,
+    Decimal, UUID and sets are allowed besides plain JSON values.
+    """
     if not valid_channel(channel):
         raise BusError(f'invalid channel name {channel!r}')
     url = publish_url(_setting('BUS_URL'))
-    body = json.dumps({'channel': channel, 'data': data}, separators=(',', ':'))
     try:
-        response = _get_session().post(url, data=body.encode(), timeout=TIMEOUT)
+        body = to_json({'channel': channel, 'data': data})
+    except Exception as e:
+        raise BusError(f'publish to {channel}: data is not serializable: {e}') from e
+    try:
+        response = _get_session().post(url, data=body, timeout=TIMEOUT)
     except requests.RequestException as e:
         raise BusError(f'publish to {channel}: {e}') from e
     if response.status_code != 204:
